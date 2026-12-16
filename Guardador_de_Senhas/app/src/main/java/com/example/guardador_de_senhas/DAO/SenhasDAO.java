@@ -49,6 +49,27 @@ public class SenhasDAO {
         return lista;
     }
 
+    public Senha buscarporId(int idSenha){
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        Senha senha = null;
+
+        Cursor c = db.rawQuery(
+                "SELECT * FROM produtos WHERE idProduto = ?",
+                new String[]{String.valueOf(idSenha)}
+        );
+
+        if(c.moveToNext()){
+            int id = c.getInt(0);
+            String nome =c.getString(1);
+            String senhas = c.getString(2);
+
+            senha = new Senha (id, nome, senhas);
+        }
+        c.close();
+        db.close();
+        return senha;
+    }
+
     public int editar(Senha senha){
         SQLiteDatabase db =dbHelper.getWritableDatabase();
         ContentValues valores = new ContentValues();

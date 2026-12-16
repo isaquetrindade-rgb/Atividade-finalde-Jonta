@@ -48,16 +48,16 @@ public class CadastroSenha extends AppCompatActivity {
 
         if(getIntent().hasExtra("idSenha")){
             idSenha = getIntent().getIntExtra("idProduto",-1);
-            carregardadosParaEdicao(idSenhaEdicao);
+            carregardadosParaEdicao(idSenha);
         }
 
         buttonSalvarSenha.setOnClickListener(v -> salvarProduto());
-        btnCancelar.setOnClickListenne(onPrepareNavigateUpTaskStack(v -> finish());
+        buttonCancelar.setOnClickListener(v -> finish());
 
     }
 
     private void  carregardadosParaEdicao(int id){
-        Senha senha1 = senhasDAO.buscarPorId(id);
+        Senha senha1 = senhasDAO.buscarporId(id);
         if(senha != null){
             CadastroSenhas.setText("Editar Senha");
             nomeSenha.setText(String.valueOf(senha1.getNomeSenha()));

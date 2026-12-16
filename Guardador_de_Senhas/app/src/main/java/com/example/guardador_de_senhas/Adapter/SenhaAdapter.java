@@ -44,7 +44,7 @@ public class SenhaAdapter extends RecyclerView.Adapter<SenhaAdapter.SenhaViewHol
         return new SenhaViewHolder(view);
     }
 
-    @Override//////////////////////////////////////////////////////////////////////////////////
+    @Override
     public void onBindViewHolder(@NonNull SenhaViewHolder holder, int position) {
         Senha s = listarSenhas.get(position);
         holder.Nome.setText(String.format(Locale.getDefault(),
@@ -56,7 +56,7 @@ public class SenhaAdapter extends RecyclerView.Adapter<SenhaAdapter.SenhaViewHol
 
     }
 
-    @Override//////////////////////////////////////////////////////////////////////////////////
+    @Override
     public int getItemCount() {
         return listarSenhas != null ? listarSenhas.size() : 0;
     }

@@ -1,10 +1,15 @@
 package com.example.guardador_de_senhas;
 
+import static android.webkit.ConsoleMessage.MessageLevel.LOG;
+
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
@@ -19,6 +24,7 @@ import com.example.guardador_de_senhas.DAO.SenhasDAO;
 import com.example.guardador_de_senhas.Model.Senha;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
     private EditText campoBuscarPorId;
@@ -36,7 +42,7 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
-        senhasDAO = new SenhasDAO (this);
+        senhasDAO = new SenhasDAO(this);
 
 
         campoBuscarPorId = findViewById(R.id.campoBuscarPorId);
@@ -48,15 +54,90 @@ public class MainActivity extends AppCompatActivity {
         recyclerSenhas.setLayoutManager(new LinearLayoutManager(this));
         adapter = new SenhaAdapter(new ArrayList<>(), new SenhaAdapter.OnSenhaActionListenner() {
             @Override
-            public void onEditarClick(Senha senha) {///////////////////////////////////
+            public void onEditarClick(Senha senha) {
 
                 Intent intent = new Intent(MainActivity.this, CadastroSenha.class);
                 intent.putExtra("idSenha", senha.getIdSenha());
                 startActivity(intent);
             }
 
+            @Override
+            public void onExclirClick(Senha senha) {
+                confirmarExcluir(senha);
+            }
+        });
 
-          }
-        );
+        recyclerSenhas.setAdapter(adapter);
+        buttonBuscarPorId.setOnClickListener(v -> buscarPorId());
+        buttonVisualizarTodos.setOnClickListener(v -> {
+            campoBuscarPorId.setText("");
+            carregarSenhas();
+        });
+
+        buttonCastroSenha.setOnClickListener(v -> {
+            Intent intente = new Intent(MainActivity.this, CadastroSenha.class);
+            startActivity(intente);
+        });
+
     }
-}
+
+        @Override
+        protected void onResume(){
+            super.onResume();
+            carregarSenhas();
+
+        }
+
+        private void carregarSenhas() {
+            try {
+                List<Senha> lista = senhasDAO.listarSenhas();
+                adapter.atualizarLista(lista);
+            } catch (Exception e) {
+                Log.e("MainActivity", "Erro ao listar Senhas", e);
+                Toast.makeText(this, "Erro ao carregar senha.", Toast.LENGTH_SHORT).show();
+            }
+        }
+
+        private void buscarPorId() {
+            String textoId = campoBuscarPorId.getText().toString().trim();
+            if (textoId.isEmpty()) {
+                Toast.makeText(this, "Digite um ID para buscar.", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            try {
+                int id = Integer.parseInt(textoId);
+                Senha encontrada = senhasDAO.buscarporId(id);
+                List<Senha> resultado = new ArrayList<>();
+                if (encontrada != null) {
+                    resultado.add(encontrada);
+                } else {
+                    Toast.makeText(this, "Senha n encontrada", Toast.LENGTH_SHORT).show();
+                }
+                adapter.atualizarLista(resultado);
+            } catch (NumberFormatException e) {
+                Toast.makeText(this, "o id deve ser inteiro", Toast.LENGTH_SHORT).show();
+            } catch (Exception e) {
+                Log.e("MainActivity", "Erro ao buscar por ID", e);
+                Toast.makeText(this, "Erro ao consultar o banco.", Toast.LENGTH_SHORT).show();
+            }
+        }
+
+        private void confirmarExcluir(Senha senha){
+            new AlertDialog.Builder(this)
+                    .setTitle("Cnfirmar Exclusaopermanente")
+                    .setMessage("Deseja excluir permanentemente\"" + senha.getNomeSenha() + "\"?")
+                    .setPositiveButton("Excluir",(dialog, which) -> {
+                    try{
+                        senhasDAO.excluir(senha.getIdSenha());
+                        carregarSenhas();
+                        Toast.makeText(this, "senha excluido", Toast.LENGTH_SHORT).show();
+                    }catch (Exception e) {
+                        Log.e("MainActivity", "Erro ao excluir senha", e);
+                        Toast.makeText(this, "Erro ao excluir do banco.", Toast.LENGTH_SHORT).show();
+                    }
+                })
+                    .setNegativeButton("Camcelar", null)
+                    .show();
+        }
+    }
