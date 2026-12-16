@@ -71,7 +71,7 @@ public class SenhaAdapter extends RecyclerView.Adapter<SenhaAdapter.SenhaViewHol
             Nome = itemView.findViewById(R.id.nomeSenha);
             Senha = itemView.findViewById(R.id.Senha);
             btnEditar = itemView.findViewById(R.id.buttonEditarSenha);
-            btnExcluir = itemView.findViewById(R.id.buttonEditarSenha);
+            btnExcluir = itemView.findViewById(R.id.buttonExcluirSenha);
         }
     }
 

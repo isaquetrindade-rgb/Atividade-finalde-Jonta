@@ -24,7 +24,7 @@ public class CadastroSenha extends AppCompatActivity {
     private TextView CadastroSenhas;
     private SenhasDAO senhasDAO;
     private ValidadorSenha validadorSenha;
-    private int idSenha =-1;
+    private int idSenhaEdicao =-1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,27 +47,27 @@ public class CadastroSenha extends AppCompatActivity {
         Button buttonCancelar = findViewById(R.id.buttonCancelarSenha);
 
         if(getIntent().hasExtra("idSenha")){
-            idSenha = getIntent().getIntExtra("idProduto",-1);
-            carregardadosParaEdicao(idSenha);
+            idSenhaEdicao = getIntent().getIntExtra("idSenha",-1);
+            carregardadosParaEdicao(idSenhaEdicao);
         }
 
-        buttonSalvarSenha.setOnClickListener(v -> salvarProduto());
+        buttonSalvarSenha.setOnClickListener(v -> salvarSenha());
         buttonCancelar.setOnClickListener(v -> finish());
 
     }
 
     private void  carregardadosParaEdicao(int id){
         Senha senha1 = senhasDAO.buscarporId(id);
-        if(senha != null){
+        if(senha1 != null){
             CadastroSenhas.setText("Editar Senha");
             nomeSenha.setText(String.valueOf(senha1.getNomeSenha()));
             senha.setText(String.valueOf(senha1.getSenha()));
         }else{
-            System.out.println("produto n encontrado");
+            System.out.println("Senha n encontrado");
         }
     }
 
-    private void salvarProduto(){
+    private void salvarSenha(){
         String nome = nomeSenha.getText().toString().trim();
         String senha1 = senha.getText().toString().trim();
 
@@ -76,11 +76,11 @@ public class CadastroSenha extends AppCompatActivity {
             return;
         }
 
-        Senha senha = (idSenha == -1)
+        Senha senha = (idSenhaEdicao == -1)
                 ? new Senha(nome, senha1)
-                : new Senha(idSenha, nome, senha1);
+                : new Senha(idSenhaEdicao, nome, senha1);
 
-        if(idSenha == -1){
+        if(idSenhaEdicao == -1){
             String res = senhasDAO.cadastrar(senha);
             if( res != "-1"){
                 Toast.makeText(this, "Senha cadastrada", Toast.LENGTH_SHORT).show();

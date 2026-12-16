@@ -54,7 +54,7 @@ public class SenhasDAO {
         Senha senha = null;
 
         Cursor c = db.rawQuery(
-                "SELECT * FROM produtos WHERE idProduto = ?",
+                "SELECT * FROM senhas WHERE idSenha = ?",
                 new String[]{String.valueOf(idSenha)}
         );
 
